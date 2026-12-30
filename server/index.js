@@ -1,14 +1,34 @@
 import "dotenv/config";
 import express from "express";
 import { MongoClient } from "mongodb";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const app = express();
 const port = Number(process.env.PORT || 3001);
 const mongoUri = process.env.MONGODB_URI;
 const databaseName = process.env.MONGODB_DB || "my_order_manager";
+const adminId = process.env.ADMIN_ID;
+const adminPassword = process.env.ADMIN_PASSWORD;
 const orderStatuses = new Set(["pending", "delivered", "cancelled"]);
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const distDir = path.join(__dirname, "..", "dist");
+
 app.use(express.json({ limit: "15mb" }));
+
+app.post("/api/login", (request, response) => {
+  const { id, password } = request.body || {};
+  if (!adminId || !adminPassword) {
+    response.status(503).json({ error: "Login is not configured on the server." });
+    return;
+  }
+  if (String(id || "").trim() !== adminId || String(password || "") !== adminPassword) {
+    response.status(401).json({ error: "Invalid ID or password. Please try again." });
+    return;
+  }
+  response.json({ name: "Admin User", email: "admin@company.com" });
+});
 
 let ordersCollection;
 let database;
@@ -188,6 +208,11 @@ app.post("/api/orders", requireDatabase, asyncRoute(async (request, response) =>
   response.status(201).json(toClientOrder(order));
 }));
 
+app.use(express.static(distDir));
+app.get("/{*splat}", (_request, response) => {
+  response.sendFile(path.join(distDir, "index.html"));
+});
+
 app.use((error, request, response, _next) => {
   console.error("Orders API request failed:", error);
   response.status(error.status || 500).json({
@@ -195,6 +220,6 @@ app.use((error, request, response, _next) => {
   });
 });
 
-app.listen(port, "127.0.0.1", () => {
-  console.log(`Orders API listening at http://127.0.0.1:${port}`);
+app.listen(port, "0.0.0.0", () => {
+  console.log(`Orders API listening at http://0.0.0.0:${port}`);
 });

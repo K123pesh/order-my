@@ -1,25 +1,36 @@
 import { useState } from "react";
 
-const VALID_ID = "9145470140";
-const VALID_PASSWORD = "Akki@5264";
-
 export default function Login({ onLogin }) {
   const [id, setId] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!id.trim() || !password) {
       setError("Please enter your ID and password.");
       return;
     }
-    const trimmedPassword = password.trim();
-    if (id.trim() !== VALID_ID || trimmedPassword !== VALID_PASSWORD) {
-      setError("Invalid ID or password. Please try again.");
-      return;
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: id.trim(), password }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setError(result.error || "Login failed. Please try again.");
+        return;
+      }
+      onLogin(result);
+    } catch {
+      setError("Could not reach the server. Please try again.");
+    } finally {
+      setLoading(false);
     }
-    onLogin({ name: "Admin User", email: "admin@company.com" });
   };
 
   return (
@@ -56,8 +67,8 @@ export default function Login({ onLogin }) {
 
         {error && <p className="form-error">{error}</p>}
 
-        <button type="submit" className="btn-primary login-btn">
-          Sign In
+        <button type="submit" className="btn-primary login-btn" disabled={loading}>
+          {loading ? "Signing in…" : "Sign In"}
         </button>
 
         <p className="login-hint">Authorized personnel only.</p>
