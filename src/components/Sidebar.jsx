@@ -96,12 +96,30 @@ const navSections = [
   },
 ];
 
-export default function Sidebar({ page, onNavigate, onLogout }) {
+export default function Sidebar({ page, onNavigate, onLogout, open, onClose }) {
+  const navigate = (target) => {
+    onNavigate(target);
+    onClose?.();
+  };
+
   return (
-    <aside className="sidebar">
+    <>
+      {open && <div className="sidebar-overlay" onClick={onClose} />}
+      <aside className={`sidebar ${open ? "open" : ""}`}>
       <div className="brand">
         <span className="brand-logo">O</span>
         ORDER
+        <button
+          type="button"
+          className="sidebar-close"
+          aria-label="Close menu"
+          onClick={onClose}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
       </div>
       <nav>
         {navSections.map((section) => (
@@ -114,7 +132,7 @@ export default function Sidebar({ page, onNavigate, onLogout }) {
                 className={`nav-item ${page === item.page ? "active" : ""}`}
                 onClick={(e) => {
                   e.preventDefault();
-                  if (item.page) onNavigate(item.page);
+                  if (item.page) navigate(item.page);
                 }}
               >
                 <Icon>{icons[item.icon]}</Icon>
@@ -138,6 +156,7 @@ export default function Sidebar({ page, onNavigate, onLogout }) {
         </a>
         <div className="sidebar-version">v1.0.0</div>
       </div>
-    </aside>
+      </aside>
+    </>
   );
 }

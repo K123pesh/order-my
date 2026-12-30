@@ -189,6 +189,7 @@ export default function App() {
     return loadStoredValue(STORAGE_KEYS.cycles, []);
   });
   const [user, setUser] = useState(null);
+  const [navOpen, setNavOpen] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
   const [resetError, setResetError] = useState("");
   const [resetMessage, setResetMessage] = useState("");
@@ -280,9 +281,15 @@ export default function App() {
 
   return (
     <div className="app">
-      <Sidebar page={page} onNavigate={setPage} onLogout={() => setUser(null)} />
+      <Sidebar
+        page={page}
+        onNavigate={setPage}
+        onLogout={() => setUser(null)}
+        open={navOpen}
+        onClose={() => setNavOpen(false)}
+      />
       <main className="main">
-        <Topbar user={user} orders={orders} />
+        <Topbar user={user} orders={orders} onMenuClick={() => setNavOpen(true)} />
         {page === "dashboard" && (
           <Dashboard
             orders={orders}

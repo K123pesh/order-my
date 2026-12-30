@@ -34,7 +34,7 @@ function NotifIcon({ color }) {
   );
 }
 
-export default function Topbar({ user, orders = [] }) {
+export default function Topbar({ user, orders = [], onMenuClick }) {
   const name = user?.name || "Admin User";
   const email = user?.email || "admin@company.com";
   const [open, setOpen] = useState(false);
@@ -73,6 +73,18 @@ export default function Topbar({ user, orders = [] }) {
 
   return (
     <div className="topbar-global no-print">
+      <button
+        type="button"
+        className="icon-btn menu-btn"
+        aria-label="Open menu"
+        onClick={onMenuClick}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
       <div className="search-box">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="search-icon">
           <circle cx="11" cy="11" r="8" />
