@@ -19,7 +19,7 @@ const connectDatabase = () => {
     );
   }
   if (!connectionPromise) {
-    const client = new MongoClient(mongoUri, { serverSelectionTimeoutMS: 5000 });
+    const client = new MongoClient(mongoUri, { serverSelectionTimeoutMS: 20000 });
     connectionPromise = client
       .connect()
       .then(() => {
@@ -99,7 +99,7 @@ const requireDatabase = async () => {
   try {
     await connectDatabase();
   } catch (error) {
-    console.error("MongoDB is unavailable:", error.message);
+    console.error("MongoDB is unavailable:", error.message, error.cause?.message || "");
     const apiError = new Error(error.message);
     apiError.status = 503;
     throw apiError;
